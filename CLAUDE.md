@@ -11,7 +11,7 @@ file only adds what is specific to GryphonChat.
 
 - **Supported: WoW Forever** (16001, `_forever_`, `forever` branch of wow-ui-source), tested
   in-game. "First Surname" names without realm.
-- **Supported: Retail** (120105, `_retail_`, `live` branch of wow-ui-source). "Name-Realm" names.
+- **Supported: Retail** (120107, `_retail_`, `live` branch of wow-ui-source). "Name-Realm" names.
 - Both use the Mainline UI and API with secret values (e.g. message filters are skipped for secret
   event arguments, whisper window names can be secret). Their chat frame code was the same when
   the Classic clients were dropped. Check the `forever` and `live` branches when hooking Blizzard
