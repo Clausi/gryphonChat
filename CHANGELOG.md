@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Blizzard menus (e.g. the damage meter dropdowns) could fail in combat with a secret value error
   after a dropdown in the channel names or chat alerts editor had been opened. These dropdowns are
   now own menus.
+- The chat alerts and short channel names pages showed no saved settings on their first visit after
+  login (empty checkboxes, dropdowns and keywords) until another page had been opened in between.
 
 ## [2.1.1] - 2026-11-28
 
