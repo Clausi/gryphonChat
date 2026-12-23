@@ -13,8 +13,6 @@ local SOUND_WIDTH = 150
 local HEADER_HEIGHT = 30
 local ROW_HEIGHT = 28
 local KEYWORDS_WIDTH = 420
--- The sound menu scrolls beyond this height: LibSharedMedia can bring many sounds.
-local MENU_HEIGHT = 400
 
 -- Column header and tooltip per alert.
 local COLUMNS = {
@@ -129,15 +127,17 @@ local function CreateRow(editor, chatType, index, top)
             ChatAlerts.PlaySound(key)
         end
     end
-    local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(SOUND_WIDTH)
-    dropdown:SetPoint("LEFT", x + 8, 0)
-    -- Built from scratch on every open, so it lists the LibSharedMedia sounds registered by then.
-    dropdown:SetupMenu(function(_, rootDescription)
-        rootDescription:SetScrollMode(MENU_HEIGHT)
-        rootDescription:CreateRadio(L["ALERTS_SOUND_NONE"], IsSound, SetSound, "")
+    local function AddSound(root, text, key)
+        root:AddButton(text, function()
+            SetSound(key)
+        end):SetRadio(IsSound(key))
+    end
+    -- Own menu (Core/Menu.lua), built from scratch on every open, so it lists the LibSharedMedia
+    -- sounds registered by then. Long lists scroll.
+    local dropdown = ns.Menu.CreateSelectButton(row, nil, function(root)
+        AddSound(root, L["ALERTS_SOUND_NONE"], "")
         for _, key in ipairs(ChatAlerts.SOUNDS) do
-            rootDescription:CreateRadio(L["ALERTS_SOUND_" .. key], IsSound, SetSound, key)
+            AddSound(root, L["ALERTS_SOUND_" .. key], key)
         end
 
         local shared = ChatAlerts.GetSharedSounds()
@@ -145,17 +145,18 @@ local function CreateRow(editor, chatType, index, top)
         local savedName = ChatAlerts.GetSharedSoundName(GetTypeConfig(chatType).sound)
         local missing = savedName and not ChatAlerts.IsSharedSoundAvailable(savedName)
         if #shared > 0 or missing then
-            rootDescription:CreateDivider()
-            rootDescription:CreateTitle(L["ALERTS_SOUND_SHARED"])
+            root:AddDivider()
+            root:AddTitle(L["ALERTS_SOUND_SHARED"])
         end
         if missing then
-            rootDescription:CreateRadio(format(L["ALERTS_SOUND_MISSING"], savedName), IsSound, SetSound,
-                ChatAlerts.GetSharedSoundKey(savedName))
+            AddSound(root, format(L["ALERTS_SOUND_MISSING"], savedName), ChatAlerts.GetSharedSoundKey(savedName))
         end
         for _, name in ipairs(shared) do
-            rootDescription:CreateRadio(name, IsSound, SetSound, ChatAlerts.GetSharedSoundKey(name))
+            AddSound(root, name, ChatAlerts.GetSharedSoundKey(name))
         end
     end)
+    dropdown:SetWidth(SOUND_WIDTH)
+    dropdown:SetPoint("LEFT", x + 8, 0)
     row.dropdown = dropdown
 
     row.chatType = chatType
@@ -190,14 +191,15 @@ local function CreatePauseRow(editor, anchor)
     local function SetPause(seconds)
         config.soundPause = seconds
     end
-    local dropdown = CreateFrame("DropdownButton", nil, editor, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(SOUND_WIDTH)
-    dropdown:SetPoint("LEFT", label, "RIGHT", COLUMN_WIDTH + 8, 0)
-    dropdown:SetupMenu(function(_, rootDescription)
+    local dropdown = ns.Menu.CreateSelectButton(editor, nil, function(root)
         for _, seconds in ipairs(ns.modules.ChatAlerts.SOUND_PAUSES) do
-            rootDescription:CreateRadio(FormatPause(seconds), IsPause, SetPause, seconds)
+            root:AddButton(FormatPause(seconds), function()
+                SetPause(seconds)
+            end):SetRadio(IsPause(seconds))
         end
     end)
+    dropdown:SetWidth(SOUND_WIDTH)
+    dropdown:SetPoint("LEFT", label, "RIGHT", COLUMN_WIDTH + 8, 0)
     editor.pauseDropdown = dropdown
     return label
 end
@@ -216,9 +218,9 @@ local function Refresh(editor)
         for alert, checkbox in pairs(row.checkboxes) do
             checkbox:SetChecked(typeConfig[alert])
         end
-        row.dropdown:GenerateMenu()
+        row.dropdown:UpdateText()
     end
-    editor.pauseDropdown:GenerateMenu()
+    editor.pauseDropdown:UpdateText()
     editor.keywordsCheckbox:SetChecked(config.keywords)
     editor.ownNameCheckbox:SetChecked(config.ownName)
     if not editor.keywordBox:HasFocus() then
