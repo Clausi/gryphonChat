@@ -94,6 +94,7 @@ GryphonChat/
 │   ├── Compat.lua         # Access to Blizzard chat frame internals and chat APIs
 │   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults
 │   ├── OptionsPanel.lua   # Options page from own controls (checkboxes, sliders, buttons) on a canvas
+│   ├── Menu.lua           # Own dropdown and context menus (shared with the Gryphon addons, no Blizzard menus)
 │   ├── CopyFrame.lua      # Read-only dialogs to copy a line or a whole text with Ctrl+C
 │   └── Main.lua           # Bootstrap: saved variables, module lifecycle, slash commands
 └── Modules/

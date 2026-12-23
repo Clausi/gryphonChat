@@ -122,7 +122,7 @@ local function Refresh(editor)
     editor.checkbox:SetChecked(ns.modules.ChannelNames.IsEnabled())
     editor.languageCheckbox:SetChecked(ns.modules.ChannelNames.IsLanguageShown())
     editor.languageDropdown:SetEnabled(ns.modules.ChannelNames.IsLanguageShown())
-    editor.languageDropdown:GenerateMenu()
+    editor.languageDropdown:UpdateText()
     editor.errorText:SetText("")
 
     local entries = GetEntries()
@@ -147,11 +147,12 @@ local function SetLanguageStyle(style)
     ns.modules.ChannelNames.SetLanguageStyle(style)
 end
 
-local function GenerateLanguageMenu(_, rootDescription)
+local function GenerateLanguageMenu(root)
     local ChannelNames = ns.modules.ChannelNames
     for _, style in ipairs(ChannelNames.LANGUAGE_STYLES) do
-        rootDescription:CreateRadio(ChannelNames.GetLanguageStyleExample(style), IsLanguageStyle, SetLanguageStyle,
-            style)
+        root:AddButton(ChannelNames.GetLanguageStyleExample(style), function()
+            SetLanguageStyle(style)
+        end):SetRadio(IsLanguageStyle(style))
     end
 end
 
@@ -180,10 +181,11 @@ function ChannelNamesEditor.Create(parent)
     end)
     editor.languageCheckbox = languageCheckbox
 
-    local languageDropdown = CreateFrame("DropdownButton", nil, editor, "WowStyle1DropdownTemplate")
+    -- Own menu (Core/Menu.lua): Blizzard's menu frames are shared with its own menus and would be
+    -- tainted by this one.
+    local languageDropdown = ns.Menu.CreateSelectButton(editor, nil, GenerateLanguageMenu)
     languageDropdown:SetWidth(LANGUAGE_DROPDOWN_WIDTH)
     languageDropdown:SetPoint("LEFT", languageCheckbox.Text, "RIGHT", 12, 0)
-    languageDropdown:SetupMenu(GenerateLanguageMenu)
     editor.languageDropdown = languageDropdown
 
     local description = editor:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
