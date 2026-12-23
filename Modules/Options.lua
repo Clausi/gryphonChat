@@ -93,6 +93,9 @@ end
 -- frames only, so they do not share controls with Blizzard's settings.
 local function RegisterEditorPage(name, createEditor)
     local frame = CreateFrame("Frame")
+    -- A frame without parent starts shown, so Blizzard's first Show of the page would not run the
+    -- editor's OnShow (which fills in the saved values): the page stayed empty on its first visit.
+    frame:Hide()
 
     local title = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
     title:SetPoint("TOPLEFT", 10, -15)
